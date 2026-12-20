@@ -16,7 +16,7 @@ awk -v dir="$TMP" '
 
 fail=0
 n=0
-for rel in systemd/culse-agent.service systemd/culse-hub.service openrc/culse-agent openrc/culse-hub; do
+for rel in systemd/culse.service openrc/culse; do
   n=$((n + 1))
   if [ ! -f "$TMP/embedded.$n" ]; then
     echo "check_packaging_sync: install.sh has no embedded copy number $n ($rel)" >&2

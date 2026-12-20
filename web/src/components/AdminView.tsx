@@ -348,7 +348,7 @@ function Install({ label, token, copied, onCopy, onDone }: {
   const pre = useRef<HTMLPreElement>(null);
   const hubUrl = `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws/agent`;
   const lines = [
-    "curl -fsSL https://raw.githubusercontent.com/DejavuMoe/culse/master/packaging/install.sh | sh -s --",
+    "curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh | sh -s --",
     `--hub ${hubUrl}`,
     `--token ${token}`,
     `--init ${init}`

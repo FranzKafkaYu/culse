@@ -1,0 +1,27 @@
+#!/sbin/openrc-run
+
+name="culse"
+description="culse service manager"
+command="/usr/local/libexec/culse/culse-ctl"
+command_args="run"
+pidfile="/run/culse/manager.pid"
+# Child stderr is inherited, so the hub's one-time admin password lands here.
+output_log="/var/log/culse.log"
+error_log="/var/log/culse.log"
+
+if command -v supervise-daemon >/dev/null 2>&1; then
+    supervisor="supervise-daemon"
+    respawn_delay=5
+else
+    command_background="yes"
+fi
+
+depend() {
+    need net
+    after firewall
+}
+
+start_pre() {
+    checkpath --directory --mode 0755 /run/culse
+    checkpath --file --mode 0640 /var/log/culse.log
+}
