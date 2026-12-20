@@ -165,47 +165,48 @@ ctl_verify_sums() {
 }
 
 ctl_download() {
-    url=$1
-    dest=$2
+    # Names stay private: this shell has no local variables, and callers keep using dest.
+    dl_url=$1
+    dl_dest=$2
     if [ -n "${CULSE_DOWNLOAD_SHIM:-}" ]; then
-        "$CULSE_DOWNLOAD_SHIM" "$url" "$dest"
+        "$CULSE_DOWNLOAD_SHIM" "$dl_url" "$dl_dest"
         return
     fi
     if command -v curl >/dev/null 2>&1; then
-        curl -fsSL "$url" -o "$dest"
+        curl -fsSL "$dl_url" -o "$dl_dest"
     elif command -v wget >/dev/null 2>&1; then
-        wget -qO "$dest" "$url"
+        wget -qO "$dl_dest" "$dl_url"
     else
-        echo "Need curl or wget to download $url" >&2
+        echo "Need curl or wget to download $dl_url" >&2
         return 1
     fi
 }
 
 ctl_download_verified() {
-    role=$1
-    dest=$2
-    asset="culse-${role}-linux-$(ctl_arch)"
+    v_role=$1
+    v_dest=$2
+    v_asset="culse-${v_role}-linux-$(ctl_arch)"
     if [ "$VERSION" = "latest" ]; then
-        base="https://github.com/${REPO}/releases/latest/download"
+        v_base="https://github.com/${REPO}/releases/latest/download"
     else
-        base="https://github.com/${REPO}/releases/download/${VERSION}"
+        v_base="https://github.com/${REPO}/releases/download/${VERSION}"
     fi
-    sums="${dest}.sha256"
-    echo "Downloading ${base}/${asset} ..."
-    if ! ctl_download "${base}/${asset}" "$dest"; then
-        rm -f "$dest" "$sums"
-        ctl_die "Download failed for ${asset}."
+    v_sums="${v_dest}.sha256"
+    echo "Downloading ${v_base}/${v_asset} ..."
+    if ! ctl_download "${v_base}/${v_asset}" "$v_dest"; then
+        rm -f "$v_dest" "$v_sums"
+        ctl_die "Download failed for ${v_asset}."
     fi
-    if ! ctl_download "${base}/SHA256SUMS" "$sums"; then
-        rm -f "$dest" "$sums"
-        ctl_die "Could not download ${base}/SHA256SUMS; refusing to install an unverified binary."
+    if ! ctl_download "${v_base}/SHA256SUMS" "$v_sums"; then
+        rm -f "$v_dest" "$v_sums"
+        ctl_die "Could not download ${v_base}/SHA256SUMS; refusing to install an unverified binary."
     fi
-    if ! ctl_verify_sums "$sums" "$asset" "$dest"; then
-        rm -f "$dest" "$sums"
+    if ! ctl_verify_sums "$v_sums" "$v_asset" "$v_dest"; then
+        rm -f "$v_dest" "$v_sums"
         ctl_die "Refusing to install an unverified binary."
     fi
-    rm -f "$sums"
-    echo "Verified SHA-256 checksum for ${asset}."
+    rm -f "$v_sums"
+    echo "Verified SHA-256 checksum for ${v_asset}."
 }
 
 ctl_place_binary() {
@@ -241,11 +242,12 @@ ctl_install_self() {
             url="https://raw.githubusercontent.com/${REPO}/${VERSION}/packaging/install.sh"
         fi
         echo "Downloading ${url} ..."
-        if ! ctl_download "$url" "${dest}.tmp"; then
-            rm -f "${dest}.tmp"
+        self_tmp="${dest}.tmp"
+        if ! ctl_download "$url" "$self_tmp"; then
+            rm -f "$self_tmp"
             ctl_die "Could not download the manager script."
         fi
-        mv "${dest}.tmp" "$dest"
+        mv "$self_tmp" "$dest"
     fi
     chmod 0755 "$dest"
 }
@@ -256,7 +258,7 @@ ctl_write_units() {
     mkdir -p "$(dirname "$UNIT")" "$(dirname "$SVC")" "$(ctl_p run/culse)"
     cat > "$UNIT" <<'EOF'
 [Unit]
-Description=culse service manager
+Description=culse service manage
 After=network-online.target
 Wants=network-online.target
 
