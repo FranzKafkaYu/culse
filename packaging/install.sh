@@ -258,7 +258,7 @@ ctl_write_units() {
     mkdir -p "$(dirname "$UNIT")" "$(dirname "$SVC")" "$(ctl_p run/culse)"
     cat > "$UNIT" <<'EOF'
 [Unit]
-Description=culse service manage
+Description=culse service manager
 After=network-online.target
 Wants=network-online.target
 
