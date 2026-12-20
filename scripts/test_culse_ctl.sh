@@ -297,4 +297,36 @@ grep -F -x "rc-update add culse default" "$TMP/init.log" >/dev/null || fail "ope
 assert_absent "$TMP/etc/init.d/culse-hub"
 echo "ok keep-listen-openrc"
 
+# Download must not clobber the caller's dest (POSIX sh has no local variables).
+printf 'ok\n' > "$TMP/payload"
+CULSE_GOOD_SHA=$(sha256sum "$TMP/payload" | awk '{ print $1 }')
+export CULSE_GOOD_SHA
+cat > "$TMP/good-download" <<'EOF'
+#!/bin/sh
+url=$1
+dest=$2
+case "$url" in
+    *SHA256SUMS)
+        for name in culse-agent-linux-amd64 culse-agent-linux-arm64 culse-hub-linux-amd64 culse-hub-linux-arm64; do
+            printf '%s  %s\n' "$CULSE_GOOD_SHA" "$name"
+        done > "$dest"
+        ;;
+    *)
+        printf 'ok\n' > "$dest"
+        ;;
+esac
+EOF
+chmod 0755 "$TMP/good-download"
+reset_tree
+# stdin keeps $0 from being the script, so install_self takes the download path.
+(
+    unset CULSE_CTL_FILE
+    CULSE_DOWNLOAD_SHIM="$TMP/good-download" sh -s install --role hub
+) < "$CTL"
+assert_eq "$(cat "$TMP/usr/local/libexec/culse/culse-ctl")" "ok" "manager script"
+assert_absent "$TMP/usr/local/libexec/culse/culse-ctl.tmp"
+assert_eq "$(cat "$TMP/usr/local/bin/culse-hub")" "ok" "downloaded hub binary"
+assert_absent "$TMP/usr/local/bin/culse-hub.tmp"
+echo "ok download-dest"
+
 echo "PASS: culse-ctl"
