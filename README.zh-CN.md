@@ -77,6 +77,39 @@ $culse-ctl uninstall --role agent
 $culse-ctl uninstall --role hub --purge-data   # 同时删除 /var/lib/culse
 ```
 
+### 3. 从按角色拆分的服务迁移
+
+旧版本为 `culse-hub` 和 `culse-agent` 各注册一个 systemd 或 OpenRC 服务。第一次换到当前管理器时用 `install`，不要用 `update`：只有 `install` 会把管理脚本装到 `/usr/local/libexec/culse/culse-ctl`。旧服务会被停止并删除。`/etc/culse/culse.ini`、`/var/lib/culse` 和 `/etc/culse/secrets.ini` 保留，Hub 已有的监听地址也不会被改写。
+
+只运行 Hub 的机器：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+  | sudo sh -s -- install --role hub
+```
+
+只运行 Agent 的机器要先读出现有的 hub 地址和 token，再原样传回去（`install` 会重写这两个文件）：
+
+```sh
+sudo sed -n 's/^CULSE_HUB=//p' /etc/culse/agent.env
+sudo cat /etc/culse/agent.token
+```
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+  | sudo sh -s -- install --role agent \
+    --hub '上面读到的地址' \
+    --token '上面读到的 token'
+```
+
+同一台机器上两者都有时，先执行 Hub 的 `install`。这一步会按现有配置接管 Agent，但不会替换 Agent 二进制。随后执行：
+
+```sh
+sudo /usr/local/libexec/culse/culse-ctl update --role agent
+```
+
+切换期间对应进程会短暂停止，再由 `culse` 拉起。之后用 `journalctl -u culse` 或 `/var/log/culse.log` 查看日志。
+
 ## 配置与运维说明
 
 ### 安装期配置文件 `culse.ini`

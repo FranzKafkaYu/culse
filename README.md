@@ -77,6 +77,39 @@ $culse-ctl uninstall --role agent
 $culse-ctl uninstall --role hub --purge-data   # also deletes /var/lib/culse
 ```
 
+### 3. Migrate from per-role services
+
+Older installs registered a separate systemd or OpenRC service for `culse-hub` and for `culse-agent`. The first switch to this manager must be `install`, not `update`: only `install` copies the manager to `/usr/local/libexec/culse/culse-ctl`. The old services are stopped and removed. `/etc/culse/culse.ini`, `/var/lib/culse`, and `/etc/culse/secrets.ini` stay in place, and an existing Hub listen address is left unchanged.
+
+Hub-only host:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+  | sudo sh -s -- install --role hub
+```
+
+On an agent-only host, read the current hub URL and token and pass them back. `install` rewrites those two files:
+
+```sh
+sudo sed -n 's/^CULSE_HUB=//p' /etc/culse/agent.env
+sudo cat /etc/culse/agent.token
+```
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+  | sudo sh -s -- install --role agent \
+    --hub 'the URL printed above' \
+    --token 'the token printed above'
+```
+
+When both run on one machine, run the Hub `install` first. That adopts the existing agent configuration and does not replace the agent binary. Then run:
+
+```sh
+sudo /usr/local/libexec/culse/culse-ctl update --role agent
+```
+
+The role's process stops briefly and is started again by `culse`. After that, read logs with `journalctl -u culse` or `/var/log/culse.log`.
+
 ## Configuration & Operations
 
 ### Bootstrap `culse.ini`
