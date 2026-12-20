@@ -2,8 +2,8 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[![CI](https://github.com/DejavuMoe/culse/actions/workflows/ci.yml/badge.svg)](https://github.com/DejavuMoe/culse/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/DejavuMoe/culse?display_name=tag)](https://github.com/DejavuMoe/culse/releases)
+[![CI](https://github.com/FranzKafkaYu/culse/actions/workflows/ci.yml/badge.svg)](https://github.com/FranzKafkaYu/culse/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/FranzKafkaYu/culse?display_name=tag)](https://github.com/FranzKafkaYu/culse/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 An ultra-lightweight server monitoring probe written in **C11** for lean Linux VPS fleets. Built from one repository into two standalone static `musl` binaries (`amd64` / `arm64`) with zero runtime dependencies.
@@ -27,12 +27,12 @@ An ultra-lightweight server monitoring probe written in **C11** for lean Linux V
 
 ## Quick Installation
 
-The POSIX `sh` installer ([packaging/install.sh](packaging/install.sh)) has no `bash` dependency, runs under an unprivileged `culse` user, verifies `SHA256SUMS` for GitHub Releases, and auto-detects **Debian/Ubuntu (`systemd`)** or **Alpine (`OpenRC`)**.
+The POSIX `sh` manager ([packaging/install.sh](packaging/install.sh)) has no `bash` dependency. It verifies `SHA256SUMS` for GitHub Releases, auto-detects **Debian/Ubuntu (`systemd`)** or **Alpine (`OpenRC`)**, and registers one `culse` service. That service runs as root and starts `culse-hub` / `culse-agent` as the unprivileged `culse` user. The two programs are not init services of their own.
 
 ### 1. Install Hub
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/DejavuMoe/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
   | sudo sh -s -- --role hub
 ```
 
@@ -42,10 +42,10 @@ On first start, the Hub creates the admin account (`admin` or `$CULSE_ADMIN_USER
 
 ```sh
 # Debian / Ubuntu (systemd)
-journalctl -u culse-hub | grep 'initial admin login'
+journalctl -u culse | grep 'initial admin login'
 
 # Alpine (OpenRC)
-grep 'initial admin login' /var/log/culse-hub.log
+grep 'initial admin login' /var/log/culse.log
 ```
 
 Sign in at `/login`, add a node under **Nodes**, and copy the one-time Agent install command.
@@ -53,16 +53,29 @@ Sign in at `/login`, add a node under **Nodes**, and copy the one-time Agent ins
 ### 2. Install Agent
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/DejavuMoe/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
   | sudo sh -s -- \
     --role agent \
     --hub wss://probe.example.com/ws/agent \
     --token culse_tk_...
 ```
 
-To pin the script and the binaries to one release, fetch the script from that tag and pass the same tag: `curl -fsSL https://raw.githubusercontent.com/DejavuMoe/culse/v0.2.0/packaging/install.sh | sudo sh -s -- --version v0.2.0 ...`. The installer aborts when `SHA256SUMS` cannot be downloaded or verified.
+To pin the script and the binaries to one release, fetch the script from that tag and pass the same tag: `curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/v0.2.0/packaging/install.sh | sudo sh -s -- --version v0.2.0 ...`. The installer aborts when `SHA256SUMS` cannot be downloaded or verified.
 
 To install a locally built binary instead of downloading from GitHub Releases, pass `--binary dist/culse-hub` or `--binary dist/culse-agent`.
+
+After installation the same script is copied to `/usr/local/libexec/culse/culse-ctl`. Run that (as root) to update, stop, or remove one role without touching the other. `update` replaces the binary and restarts it only when that role is running; it does not ask for the token again.
+
+```sh
+culse-ctl=/usr/local/libexec/culse/culse-ctl
+$culse-ctl update --role agent
+$culse-ctl stop --role hub
+$culse-ctl start --role hub
+$culse-ctl set --role agent --hub wss://probe.example.com/ws/agent
+$culse-ctl set --role hub --listen 127.0.0.1:28080
+$culse-ctl uninstall --role agent
+$culse-ctl uninstall --role hub --purge-data   # also deletes /var/lib/culse
+```
 
 ## Configuration & Operations
 

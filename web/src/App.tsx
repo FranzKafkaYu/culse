@@ -17,7 +17,7 @@ import { Icon, Logo } from "./components/Icon";
 import { repaintAllSparks } from "./components/Spark";
 import { Select, useLazyChunk, useThumb } from "./components/ui";
 
-const PROJECT_URL = "https://github.com/DejavuMoe/culse";
+const PROJECT_URL = "https://github.com/FranzKafkaYu/culse";
 /** Remembered so a signed-in reload paints the admin header straight away instead of growing it later. */
 const ADMIN_HINT = "culse.admin";
 /** A dropped live socket is only worth mentioning once it has stayed down this long. */

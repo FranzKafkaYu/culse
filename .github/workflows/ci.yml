@@ -40,11 +40,11 @@ jobs:
 
       - name: Check POSIX shell scripts
         run: |
-          sh -n packaging/install.sh packaging/openrc/culse-hub packaging/openrc/culse-agent scripts/*.sh
+          sh -n packaging/install.sh packaging/openrc/culse scripts/*.sh
           command -v shellcheck >/dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck; }
           shellcheck -s sh packaging/install.sh scripts/*.sh
           # OpenRC scripts assign variables that openrc-run reads and define hooks it calls.
-          shellcheck -s sh -e SC2034,SC2154,SC2317 packaging/openrc/culse-hub packaging/openrc/culse-agent
+          shellcheck -s sh -e SC2034,SC2154,SC2317 packaging/openrc/culse
 
       - name: Check install.sh embeds the packaging files
         run: sh scripts/check_packaging_sync.sh

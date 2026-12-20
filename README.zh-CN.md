@@ -2,8 +2,8 @@
 
 [English](README.md) | **简体中文**
 
-[![CI](https://github.com/DejavuMoe/culse/actions/workflows/ci.yml/badge.svg)](https://github.com/DejavuMoe/culse/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/DejavuMoe/culse?display_name=tag)](https://github.com/DejavuMoe/culse/releases)
+[![CI](https://github.com/FranzKafkaYu/culse/actions/workflows/ci.yml/badge.svg)](https://github.com/FranzKafkaYu/culse/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/FranzKafkaYu/culse?display_name=tag)](https://github.com/FranzKafkaYu/culse/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 使用纯 **C11** 编写的超轻量 Linux VPS 服务器探针。单一仓库构建出两个零外部运行时依赖的静态 `musl` 二进制文件（支持 `amd64` / `arm64`）。
@@ -27,12 +27,12 @@
 
 ## 快速安装
 
-[packaging/install.sh](packaging/install.sh) 为纯 POSIX `sh` 脚本（无 `bash` 依赖），自动创建非特权 `culse` 用户，拉取 GitHub Releases 时自动校验 `SHA256SUMS`，并自动识别 **Debian/Ubuntu（`systemd`）** 与 **Alpine（`OpenRC`）**。
+[packaging/install.sh](packaging/install.sh) 为纯 POSIX `sh` 脚本（无 `bash` 依赖）。它拉取 GitHub Releases 时校验 `SHA256SUMS`，自动识别 **Debian/Ubuntu（`systemd`）** 与 **Alpine（`OpenRC`）**，并只注册一个 `culse` 服务。该服务以 root 运行，再以非特权用户 `culse` 拉起 `culse-hub` / `culse-agent`。这两个程序不再各自成为 init 服务。
 
 ### 1. 安装 Hub
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/DejavuMoe/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
   | sudo sh -s -- --role hub
 ```
 
@@ -42,10 +42,10 @@ curl -fsSL https://raw.githubusercontent.com/DejavuMoe/culse/master/packaging/in
 
 ```sh
 # Debian / Ubuntu (systemd)
-journalctl -u culse-hub | grep 'initial admin login'
+journalctl -u culse | grep 'initial admin login'
 
 # Alpine (OpenRC)
-grep 'initial admin login' /var/log/culse-hub.log
+grep 'initial admin login' /var/log/culse.log
 ```
 
 访问 `/login` 登录后，在 **节点** 页面添加节点即可获得包含一次性 Token 的 Agent 安装命令。
@@ -53,16 +53,29 @@ grep 'initial admin login' /var/log/culse-hub.log
 ### 2. 安装 Agent
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/DejavuMoe/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
   | sudo sh -s -- \
     --role agent \
     --hub wss://probe.example.com/ws/agent \
     --token culse_tk_...
 ```
 
-如需把脚本与二进制固定到同一版本，请从对应 tag 获取脚本并传入相同的 tag：`curl -fsSL https://raw.githubusercontent.com/DejavuMoe/culse/v0.2.0/packaging/install.sh | sudo sh -s -- --version v0.2.0 ...`。无法下载或校验 `SHA256SUMS` 时安装会中止。
+如需把脚本与二进制固定到同一版本，请从对应 tag 获取脚本并传入相同的 tag：`curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/v0.2.0/packaging/install.sh | sudo sh -s -- --version v0.2.0 ...`。无法下载或校验 `SHA256SUMS` 时安装会中止。
 
 如需直接安装本地编译产物，可追加 `--binary dist/culse-hub` 或 `--binary dist/culse-agent`。
+
+安装完成后，同一脚本会复制到 `/usr/local/libexec/culse/culse-ctl`。用它（需要 root）按角色更新、停止或卸载，不会动到另一侧。`update` 只替换二进制，并且只在该角色正在运行时重启它，不需要再次提供 token。
+
+```sh
+culse-ctl=/usr/local/libexec/culse/culse-ctl
+$culse-ctl update --role agent
+$culse-ctl stop --role hub
+$culse-ctl start --role hub
+$culse-ctl set --role agent --hub wss://probe.example.com/ws/agent
+$culse-ctl set --role hub --listen 127.0.0.1:28080
+$culse-ctl uninstall --role agent
+$culse-ctl uninstall --role hub --purge-data   # 同时删除 /var/lib/culse
+```
 
 ## 配置与运维说明
 

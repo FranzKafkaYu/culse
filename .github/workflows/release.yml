@@ -58,7 +58,7 @@ jobs:
 
       - name: Check POSIX shell scripts
         run: |
-          sh -n packaging/install.sh packaging/openrc/culse-hub packaging/openrc/culse-agent
+          sh -n packaging/install.sh packaging/openrc/culse
 
       - name: Install C build dependencies
         run: |
