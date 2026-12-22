@@ -182,7 +182,7 @@ make static-alpine
 ## CI/CD 与自动发布
 
 - **CI**（[.github/workflows/ci.yml](.github/workflows/ci.yml)）：每次推送或 PR 自动运行前端构建、POSIX 脚本检查、Debian GCC + ASan/UBSan + `check-symbols`，以及原生 `amd64` / `arm64` Alpine 3.25 静态构建与实时 HTTP/SPA 冒烟测试。
-- **自动发布**（[.github/workflows/release.yml](.github/workflows/release.yml)）：在 GitHub 上发布 `v*` release 后，自动通过完整测试门禁、构建 `amd64` / `arm64` 静态二进制、生成并校验 `SHA256SUMS`，并把产物上传到这个 release。只推送标签不会编译，也不会创建 release。
+- **自动发布**（[.github/workflows/release.yml](.github/workflows/release.yml)）：在 GitHub 上发布 `v*` release 后，自动通过完整测试门禁、构建 `amd64` / `arm64` 静态二进制、生成并校验 `SHA256SUMS`，并把产物上传到这个 release。只推送标签不会编译，也不会创建 release。步骤见 [docs/ci.md](docs/ci.md)。
 
 ## 开源许可
 

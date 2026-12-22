@@ -182,7 +182,7 @@ make static-alpine
 ## Releases & CI/CD
 
 - **CI** ([.github/workflows/ci.yml](.github/workflows/ci.yml)): runs Web build, POSIX shell checks, Debian GCC + ASan/UBSan + `check-symbols`, and native `amd64` & `arm64` Alpine 3.25 static musl builds with live HTTP/SPA smoke tests on every push and PR.
-- **Releases** ([.github/workflows/release.yml](.github/workflows/release.yml)): publishing a `v*` GitHub Release runs the full gate, builds static `amd64` and `arm64` binaries, generates `SHA256SUMS`, and uploads those assets to that release. Pushing a tag alone does not build or create a release.
+- **Releases** ([.github/workflows/release.yml](.github/workflows/release.yml)): publishing a `v*` GitHub Release runs the full gate, builds static `amd64` and `arm64` binaries, generates `SHA256SUMS`, and uploads those assets to that release. Pushing a tag alone does not build or create a release. Steps are in [docs/ci.md](docs/ci.md).
 
 ## License
 
