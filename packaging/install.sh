@@ -255,7 +255,16 @@ ctl_install_self() {
 ctl_write_units() {
     UNIT=$(ctl_p etc/systemd/system/culse.service)
     SVC=$(ctl_p etc/init.d/culse)
-    mkdir -p "$(dirname "$UNIT")" "$(dirname "$SVC")" "$(ctl_p run/culse)"
+    mkdir -p "$(ctl_p run/culse)"
+    # Debian's systemctl enable also runs update-rc.d when /etc/init.d/culse exists.
+    # The OpenRC script has no LSB Default-Start, so that sync aborts the install.
+    if [ "$INIT_SYS" = "openrc" ]; then
+        rm -f "$UNIT"
+    else
+        rm -f "$SVC"
+        mkdir -p "$(dirname "$UNIT")"
+    fi
+    if [ "$INIT_SYS" != "openrc" ]; then
     cat > "$UNIT" <<'EOF'
 [Unit]
 Description=culse service manager
@@ -279,7 +288,8 @@ LockPersonality=yes
 RestrictSUIDSGID=yes
 SystemCallArchitectures=native
 UMask=0077
-CapabilityBoundingSet=
+# start-stop-daemon --chuid needs SETUID/SETGID; stopping the child needs KILL.
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_KILL
 ReadWritePaths=/var/lib/culse /etc/culse /run/culse
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
 RuntimeDirectory=culse
@@ -287,6 +297,9 @@ RuntimeDirectory=culse
 [Install]
 WantedBy=multi-user.target
 EOF
+    fi
+    if [ "$INIT_SYS" = "openrc" ]; then
+        mkdir -p "$(dirname "$SVC")"
     cat > "$SVC" <<'EOF'
 #!/sbin/openrc-run
 
@@ -316,7 +329,8 @@ start_pre() {
     checkpath --file --mode 0640 /var/log/culse.log
 }
 EOF
-    chmod 0755 "$SVC"
+        chmod 0755 "$SVC"
+    fi
 }
 
 ctl_ensure_user() {

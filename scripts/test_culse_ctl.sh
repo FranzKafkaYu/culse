@@ -133,6 +133,12 @@ assert_eq "$(cat "$TMP/etc/culse/agent.token")" "secret" "token"
 assert_eq "$(cat "$TMP/etc/culse/agent.env")" "CULSE_HUB=wss://hub.example/ws/agent" "env"
 grep -F -x "systemctl enable --now culse" "$TMP/init.log" >/dev/null || fail "manager was not enabled"
 grep -F -- "--chuid culse:culse" "$TMP/ssd.log" >/dev/null || fail "child was not dropped to culse"
+assert_file "$TMP/etc/systemd/system/culse.service"
+assert_absent "$TMP/etc/init.d/culse"
+mkdir -p "$TMP/etc/init.d"
+printf '#!/sbin/openrc-run\n' > "$TMP/etc/init.d/culse"
+run_ctl install --role agent --hub wss://hub.example/ws/agent --token secret --binary "$BIN_DIR/agent"
+assert_absent "$TMP/etc/init.d/culse"
 echo "ok agent-only"
 
 # --- legacy flags are install ---
@@ -295,6 +301,8 @@ CULSE_INIT=openrc run_ctl install --role hub --listen 127.0.0.1:28080 --binary "
 grep -F -x "listen_port = 9" "$TMP/etc/culse/culse.ini" >/dev/null || fail "install rewrote listen"
 grep -F -x "rc-update add culse default" "$TMP/init.log" >/dev/null || fail "openrc service was not registered"
 assert_absent "$TMP/etc/init.d/culse-hub"
+assert_file "$TMP/etc/init.d/culse"
+assert_absent "$TMP/etc/systemd/system/culse.service"
 echo "ok keep-listen-openrc"
 
 # Download must not clobber the caller's dest (POSIX sh has no local variables).
