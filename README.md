@@ -64,17 +64,16 @@ To pin the script and the binaries to one release, fetch the script from that ta
 
 To install a locally built binary instead of downloading from GitHub Releases, pass `--binary dist/culse-hub` or `--binary dist/culse-agent`.
 
-After installation the same script is copied to `/usr/local/libexec/culse/culse-ctl`. Run that (as root) to update, stop, or remove one role without touching the other. `update` replaces the binary and restarts it only when that role is running; it does not ask for the token again.
+After installation the same script is copied to `/usr/local/libexec/culse/culse-ctl`, and `/usr/local/bin/culse-ctl` is the command for it. Run that (as root) to update, stop, or remove one role without touching the other. `update` replaces the binary and restarts it only when that role is running; it does not ask for the token again. A host that already has the manager, but not this command, gets it by running `install` or `update` once more.
 
 ```sh
-culse-ctl=/usr/local/libexec/culse/culse-ctl
-$culse-ctl update --role agent
-$culse-ctl stop --role hub
-$culse-ctl start --role hub
-$culse-ctl set --role agent --hub wss://probe.example.com/ws/agent
-$culse-ctl set --role hub --listen 127.0.0.1:28080
-$culse-ctl uninstall --role agent
-$culse-ctl uninstall --role hub --purge-data   # also deletes /var/lib/culse
+sudo culse-ctl update --role agent
+sudo culse-ctl stop --role hub
+sudo culse-ctl start --role hub
+sudo culse-ctl set --role agent --hub wss://probe.example.com/ws/agent
+sudo culse-ctl set --role hub --listen 127.0.0.1:28080
+sudo culse-ctl uninstall --role agent
+sudo culse-ctl uninstall --role hub --purge-data   # also deletes /var/lib/culse
 ```
 
 ### 3. Migrate from per-role services
@@ -105,7 +104,7 @@ curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging
 When both run on one machine, run the Hub `install` first. That adopts the existing agent configuration and does not replace the agent binary. Then run:
 
 ```sh
-sudo /usr/local/libexec/culse/culse-ctl update --role agent
+sudo culse-ctl update --role agent
 ```
 
 The role's process stops briefly and is started again by `culse`. After that, read logs with `journalctl -u culse` or `/var/log/culse.log`.

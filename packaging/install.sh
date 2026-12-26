@@ -250,6 +250,16 @@ ctl_install_self() {
         mv "$self_tmp" "$dest"
     fi
     chmod 0755 "$dest"
+    ctl_link_command
+}
+
+ctl_link_command() {
+    dest=$(ctl_p usr/local/libexec/culse/culse-ctl)
+    link=$(ctl_p usr/local/bin/culse-ctl)
+    [ -f "$dest" ] || return 0
+    mkdir -p "$(dirname "$link")"
+    rm -f "$link"
+    ln -sfn "$dest" "$link"
 }
 
 ctl_write_units() {
@@ -548,6 +558,7 @@ ctl_disable_service() {
             ctl_log "systemctl disable --now culse"
         fi
         rm -f "$(ctl_p etc/systemd/system/culse.service)" "$(ctl_p etc/init.d/culse)"
+        rm -f "$(ctl_p usr/local/bin/culse-ctl)"
         return 0
     fi
     if [ "$INIT_SYS" = "systemd" ] || { [ "$INIT_SYS" = "auto" ] && command -v systemctl >/dev/null 2>&1; }; then
@@ -560,6 +571,7 @@ ctl_disable_service() {
         rc-update del culse default || true
         rm -f /etc/init.d/culse
     fi
+    rm -f /usr/local/bin/culse-ctl
 }
 
 ctl_notify() {
@@ -678,6 +690,7 @@ ctl_cmd_update() {
     ctl_validate_role
     ctl_migrate_legacy
     ctl_require_installed
+    ctl_link_command
     ctl_place_binary "$ROLE"
     if [ "$(ctl_role_state "$ROLE")" = "running" ]; then
         ctl_stop_role "$ROLE" || true

@@ -64,17 +64,16 @@ curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging
 
 如需直接安装本地编译产物，可追加 `--binary dist/culse-hub` 或 `--binary dist/culse-agent`。
 
-安装完成后，同一脚本会复制到 `/usr/local/libexec/culse/culse-ctl`。用它（需要 root）按角色更新、停止或卸载，不会动到另一侧。`update` 只替换二进制，并且只在该角色正在运行时重启它，不需要再次提供 token。
+安装完成后，同一脚本会复制到 `/usr/local/libexec/culse/culse-ctl`，并在 `/usr/local/bin/culse-ctl` 提供同名命令。用它（需要 root）按角色更新、停止或卸载，不会动到另一侧。`update` 只替换二进制，并且只在该角色正在运行时重启它，不需要再次提供 token。已经装过管理器、但还没有这个命令的机器，再执行一次 `install` 或 `update` 即可。
 
 ```sh
-culse-ctl=/usr/local/libexec/culse/culse-ctl
-$culse-ctl update --role agent
-$culse-ctl stop --role hub
-$culse-ctl start --role hub
-$culse-ctl set --role agent --hub wss://probe.example.com/ws/agent
-$culse-ctl set --role hub --listen 127.0.0.1:28080
-$culse-ctl uninstall --role agent
-$culse-ctl uninstall --role hub --purge-data   # 同时删除 /var/lib/culse
+sudo culse-ctl update --role agent
+sudo culse-ctl stop --role hub
+sudo culse-ctl start --role hub
+sudo culse-ctl set --role agent --hub wss://probe.example.com/ws/agent
+sudo culse-ctl set --role hub --listen 127.0.0.1:28080
+sudo culse-ctl uninstall --role agent
+sudo culse-ctl uninstall --role hub --purge-data   # 同时删除 /var/lib/culse
 ```
 
 ### 3. 从按角色拆分的服务迁移
@@ -105,7 +104,7 @@ curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging
 同一台机器上两者都有时，先执行 Hub 的 `install`。这一步会按现有配置接管 Agent，但不会替换 Agent 二进制。随后执行：
 
 ```sh
-sudo /usr/local/libexec/culse/culse-ctl update --role agent
+sudo culse-ctl update --role agent
 ```
 
 切换期间对应进程会短暂停止，再由 `culse` 拉起。之后用 `journalctl -u culse` 或 `/var/log/culse.log` 查看日志。

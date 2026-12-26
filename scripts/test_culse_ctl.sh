@@ -132,6 +132,7 @@ assert_file "$TMP/run/culse/agent.pid"
 assert_eq "$(cat "$TMP/etc/culse/agent.token")" "secret" "token"
 assert_eq "$(cat "$TMP/etc/culse/agent.env")" "CULSE_HUB=wss://hub.example/ws/agent" "env"
 grep -F -x "systemctl enable --now culse" "$TMP/init.log" >/dev/null || fail "manager was not enabled"
+assert_file "$TMP/usr/local/bin/culse-ctl"
 grep -F -- "--chuid culse:culse" "$TMP/ssd.log" >/dev/null || fail "child was not dropped to culse"
 assert_file "$TMP/etc/systemd/system/culse.service"
 assert_absent "$TMP/etc/init.d/culse"
@@ -262,6 +263,7 @@ install_agent
 run_ctl uninstall --role agent
 assert_eq "$(role_state agent)" "absent" "agent removed"
 grep -F -x "systemctl disable --now culse" "$TMP/init.log" >/dev/null || fail "manager was not disabled"
+assert_absent "$TMP/usr/local/bin/culse-ctl"
 echo "ok last-role"
 
 # --- non-root changes nothing ---
