@@ -64,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging
 
 如需直接安装本地编译产物，可追加 `--binary dist/culse-hub` 或 `--binary dist/culse-agent`。
 
-安装完成后，同一脚本会复制到 `/usr/local/libexec/culse/culse-ctl`，并在 `/usr/local/bin/culse-ctl` 提供同名命令。用它（需要 root）按角色更新、停止或卸载，不会动到另一侧。`update` 只替换二进制，并且只在该角色正在运行时重启它，不需要再次提供 token。已经装过管理器、但还没有这个命令的机器，再执行一次 `install` 或 `update` 即可。
+安装完成后，同一脚本会复制到 `/usr/local/libexec/culse/culse-ctl`，并在 `/usr/local/bin/culse-ctl` 提供同名命令。用它（需要 root）按角色更新、停止或卸载，不会动到另一侧。`update` 会先换成对应版本的 `culse-ctl`，再替换该角色的二进制，并且只在该角色正在运行时重启它，不需要再次提供 token。`--version` 同时指定二进制和脚本的版本。
 
 ```sh
 sudo culse-ctl update --role agent

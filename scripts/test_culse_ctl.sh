@@ -173,6 +173,11 @@ assert_eq "$(pid_of hub)" "$hub_pid" "hub pid after agent update"
 if grep -F "culse-hub" "$TMP/ssd.log" >/dev/null 2>&1; then
     fail "agent update touched hub"
 fi
+cp "$CTL" "$TMP/newer-ctl"
+printf '\n# newer-manager\n' >> "$TMP/newer-ctl"
+CULSE_CTL_FILE="$TMP/newer-ctl" run_ctl update --role agent --binary "$BIN_DIR/agent2"
+grep -F -x "# newer-manager" "$TMP/usr/local/libexec/culse/culse-ctl" >/dev/null || fail "update did not replace culse-ctl"
+assert_absent "$TMP/usr/local/libexec/culse/culse-ctl.running"
 echo "ok update"
 
 # --- stop keeps the installation; start of a missing role fails ---

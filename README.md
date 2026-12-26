@@ -64,7 +64,7 @@ To pin the script and the binaries to one release, fetch the script from that ta
 
 To install a locally built binary instead of downloading from GitHub Releases, pass `--binary dist/culse-hub` or `--binary dist/culse-agent`.
 
-After installation the same script is copied to `/usr/local/libexec/culse/culse-ctl`, and `/usr/local/bin/culse-ctl` is the command for it. Run that (as root) to update, stop, or remove one role without touching the other. `update` replaces the binary and restarts it only when that role is running; it does not ask for the token again. A host that already has the manager, but not this command, gets it by running `install` or `update` once more.
+After installation the same script is copied to `/usr/local/libexec/culse/culse-ctl`, and `/usr/local/bin/culse-ctl` is the command for it. Run that (as root) to update, stop, or remove one role without touching the other. `update` first replaces `culse-ctl` with the script for that version, then replaces that role's binary and restarts it only when the role is running. It does not ask for the token again. `--version` selects both the binary and the script.
 
 ```sh
 sudo culse-ctl update --role agent

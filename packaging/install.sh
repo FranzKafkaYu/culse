@@ -262,6 +262,44 @@ ctl_link_command() {
     ln -sfn "$dest" "$link"
 }
 
+ctl_same_file() {
+    [ -e "$1" ] && [ -e "$2" ] && [ "$1" -ef "$2" ]
+}
+
+ctl_refresh_manager() {
+    dest=$(ctl_p usr/local/libexec/culse/culse-ctl)
+    staged="${dest}.tmp"
+    mkdir -p "$(dirname "$dest")"
+    if [ -n "${CULSE_CTL_FILE:-}" ]; then
+        cp "${CULSE_CTL_FILE}" "$staged"
+    elif [ -n "${CULSE_CTL_SOURCE:-}" ] && ctl_script_is_self "$CULSE_CTL_SOURCE" \
+        && ! ctl_same_file "$CULSE_CTL_SOURCE" "$dest"; then
+        cp "$CULSE_CTL_SOURCE" "$staged"
+    else
+        if [ "$VERSION" = "latest" ]; then
+            url="https://raw.githubusercontent.com/${REPO}/master/packaging/install.sh"
+        else
+            url="https://raw.githubusercontent.com/${REPO}/${VERSION}/packaging/install.sh"
+        fi
+        echo "Downloading ${url} ..."
+        if ! ctl_download "$url" "$staged"; then
+            rm -f "$staged"
+            ctl_die "Could not download the manager script."
+        fi
+    fi
+    if ! ctl_script_is_self "$staged" || ! sh -n "$staged"; then
+        rm -f "$staged"
+        ctl_die "Downloaded manager script is not usable."
+    fi
+    if [ -f "$dest" ] && cmp -s "$staged" "$dest"; then
+        rm -f "$staged"
+    else
+        mv "$staged" "$dest"
+        chmod 0755 "$dest"
+    fi
+    ctl_link_command
+}
+
 ctl_write_units() {
     UNIT=$(ctl_p etc/systemd/system/culse.service)
     SVC=$(ctl_p etc/init.d/culse)
@@ -690,12 +728,13 @@ ctl_cmd_update() {
     ctl_validate_role
     ctl_migrate_legacy
     ctl_require_installed
-    ctl_link_command
+    ctl_refresh_manager
     ctl_place_binary "$ROLE"
     if [ "$(ctl_role_state "$ROLE")" = "running" ]; then
         ctl_stop_role "$ROLE" || true
         ctl_notify
     fi
+    rm -f "$(ctl_p usr/local/libexec/culse/culse-ctl.running)"
     echo "Updated ${ROLE}."
 }
 
@@ -833,6 +872,23 @@ ctl_main() {
 }
 
 if [ "${CULSE_SOURCE_ONLY:-}" != "1" ]; then
+    # Replacing the installed script while this shell is still reading it can
+    # make the shell resume at the wrong line. Run update from a copy instead.
+    if [ "${1:-}" = "update" ] && [ "${CULSE_CTL_REEXEC:-}" != "1" ] \
+        && [ -f "$0" ] && ctl_script_is_self "$0"; then
+        ctl_require_root
+        run_copy=$(ctl_p usr/local/libexec/culse/culse-ctl.running)
+        mkdir -p "$(dirname "$run_copy")"
+        cp "$0" "$run_copy"
+        chmod 0755 "$run_copy"
+        case "$0" in
+            /*) CULSE_CTL_SOURCE=$0 ;;
+            *) CULSE_CTL_SOURCE=$(pwd)/$0 ;;
+        esac
+        CULSE_CTL_REEXEC=1
+        export CULSE_CTL_SOURCE CULSE_CTL_REEXEC
+        exec sh "$run_copy" "$@"
+    fi
     if [ "$#" -gt 0 ]; then
         case "$1" in
             install|update|start|stop|uninstall|set|run)
