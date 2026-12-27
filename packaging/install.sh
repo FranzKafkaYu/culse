@@ -240,7 +240,7 @@ ctl_install_self() {
         cp "$0" "$dest"
     else
         if [ "$VERSION" = "latest" ]; then
-            url="https://raw.githubusercontent.com/${REPO}/master/packaging/install.sh"
+            url="https://raw.githubusercontent.com/${REPO}/develop/packaging/install.sh"
         else
             url="https://raw.githubusercontent.com/${REPO}/${VERSION}/packaging/install.sh"
         fi
@@ -280,7 +280,7 @@ ctl_refresh_manager() {
         cp "$CULSE_CTL_SOURCE" "$staged"
     else
         if [ "$VERSION" = "latest" ]; then
-            url="https://raw.githubusercontent.com/${REPO}/master/packaging/install.sh"
+            url="https://raw.githubusercontent.com/${REPO}/develop/packaging/install.sh"
         else
             url="https://raw.githubusercontent.com/${REPO}/${VERSION}/packaging/install.sh"
         fi

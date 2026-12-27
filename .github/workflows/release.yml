@@ -25,7 +25,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Require successful master CI and CodeQL for the release commit
+      - name: Require successful develop CI and CodeQL for the release commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -35,10 +35,10 @@ jobs:
           fi
           commit=$(git rev-parse HEAD)
           for workflow in ci.yml codeql.yml; do
-            run_id=$(gh run list --workflow "$workflow" --commit "$commit" --branch master \
+            run_id=$(gh run list --workflow "$workflow" --commit "$commit" --branch develop \
               --event push --status success --limit 1 --json databaseId --jq '.[].databaseId')
             if [[ -z "$run_id" ]]; then
-              echo "No successful master push run of $workflow for $commit." >&2
+              echo "No successful develop push run of $workflow for $commit." >&2
               exit 1
             fi
           done

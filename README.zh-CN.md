@@ -32,7 +32,7 @@
 ### 1. 安装 Hub
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/develop/packaging/install.sh \
   | sudo sh -s -- --role hub
 ```
 
@@ -53,7 +53,7 @@ grep 'initial admin login' /var/log/culse.log
 ### 2. 安装 Agent
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/develop/packaging/install.sh \
   | sudo sh -s -- \
     --role agent \
     --hub wss://probe.example.com/ws/agent \
@@ -86,7 +86,7 @@ sudo culse-ctl uninstall --role hub --purge-data   # 同时删除 /var/lib/culse
 只运行 Hub 的机器：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/develop/packaging/install.sh \
   | sudo sh -s -- install --role hub
 ```
 
@@ -98,7 +98,7 @@ sudo cat /etc/culse/agent.token
 ```
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/develop/packaging/install.sh \
   | sudo sh -s -- install --role agent \
     --hub '上面读到的地址' \
     --token '上面读到的 token'

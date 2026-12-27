@@ -32,7 +32,7 @@ The POSIX `sh` manager ([packaging/install.sh](packaging/install.sh)) has no `ba
 ### 1. Install Hub
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/develop/packaging/install.sh \
   | sudo sh -s -- --role hub
 ```
 
@@ -53,7 +53,7 @@ Sign in at `/login`, add a node under **Nodes**, and copy the one-time Agent ins
 ### 2. Install Agent
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/develop/packaging/install.sh \
   | sudo sh -s -- \
     --role agent \
     --hub wss://probe.example.com/ws/agent \
@@ -86,7 +86,7 @@ Older installs registered a separate systemd or OpenRC service for `culse-hub` a
 Hub-only host:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/develop/packaging/install.sh \
   | sudo sh -s -- install --role hub
 ```
 
@@ -98,7 +98,7 @@ sudo cat /etc/culse/agent.token
 ```
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/master/packaging/install.sh \
+curl -fsSL https://raw.githubusercontent.com/FranzKafkaYu/culse/develop/packaging/install.sh \
   | sudo sh -s -- install --role agent \
     --hub 'the URL printed above' \
     --token 'the token printed above'
